@@ -1,0 +1,233 @@
+scalar BigDecimal
+scalar Date
+scalar DateTime
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
+enum SecurityRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+type Address {
+  id: ID!
+  houseNumber: String!
+  street: String!
+  city: String!
+  state: String!
+  country: String!
+  zipCode: String!
+}
+
+type Department {
+  id: ID!
+  departmentCode: String!
+  departmentName: String!
+  location: String!
+  employees: [Employee!]!
+}
+
+type Project {
+  id: ID!
+  projectCode: String!
+  projectName: String!
+  startDate: Date!
+  endDate: Date
+  budget: BigDecimal!
+  employees: [Employee!]!
+}
+
+type Role {
+  id: ID!
+  roleCode: String!
+  roleName: String!
+  description: String
+  employees: [Employee!]!
+}
+
+type Employee {
+  id: ID!
+  employeeCode: String!
+  firstName: String!
+  lastName: String!
+  fullName: String!
+  email: String!
+  phoneNumber: String!
+  salary: BigDecimal!
+  joiningDate: Date!
+  status: EmployeeStatus!
+  department: Department!
+  address: Address!
+  projects: [Project!]!
+  roles: [Role!]!
+  createdBy: String
+  createdDate: DateTime
+  updatedBy: String
+  updatedDate: DateTime
+}
+
+type PageInfo {
+  page: Int!
+  size: Int!
+  totalElements: Int!
+  totalPages: Int!
+  hasNext: Boolean!
+  hasPrevious: Boolean!
+}
+
+type EmployeePage {
+  content: [Employee!]!
+  pageInfo: PageInfo!
+}
+
+type User {
+  id: ID!
+  username: String!
+  email: String!
+  roles: [SecurityRole!]!
+}
+
+type AuthPayload {
+  token: String!
+  tokenType: String!
+  expiresIn: Int!
+  user: User!
+}
+
+input AddressInput {
+  houseNumber: String!
+  street: String!
+  city: String!
+  state: String!
+  country: String!
+  zipCode: String!
+}
+
+input DepartmentInput {
+  departmentCode: String!
+  departmentName: String!
+  location: String!
+}
+
+input ProjectInput {
+  projectCode: String!
+  projectName: String!
+  startDate: Date!
+  endDate: Date
+  budget: BigDecimal!
+}
+
+input RoleInput {
+  roleCode: String!
+  roleName: String!
+  description: String
+}
+
+input EmployeeInput {
+  employeeCode: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+  phoneNumber: String!
+  salary: BigDecimal!
+  joiningDate: Date!
+  status: EmployeeStatus
+  departmentId: ID!
+  address: AddressInput!
+  projectIds: [ID!]
+  roleIds: [ID!]
+}
+
+input EmployeeUpdateInput {
+  employeeCode: String
+  firstName: String
+  lastName: String
+  email: String
+  phoneNumber: String
+  salary: BigDecimal
+  joiningDate: Date
+  status: EmployeeStatus
+  departmentId: ID
+  address: AddressInput
+  projectIds: [ID!]
+  roleIds: [ID!]
+}
+
+input EmployeeFilterInput {
+  search: String
+  departmentId: ID
+  status: EmployeeStatus
+  minSalary: BigDecimal
+  maxSalary: BigDecimal
+  joinedAfter: Date
+  joinedBefore: Date
+}
+
+input SortInput {
+  field: String
+  direction: SortDirection
+}
+
+input LoginInput {
+  usernameOrEmail: String!
+  password: String!
+}
+
+input RegisterInput {
+  username: String!
+  email: String!
+  password: String!
+  roles: [SecurityRole!]
+}
+
+type Query {
+  getAllEmployees(page: Int, size: Int, filter: EmployeeFilterInput, sort: SortInput): EmployeePage!
+  getEmployeeById(id: ID!): Employee
+  getEmployeeByEmail(email: String!): Employee
+  getEmployeesByDepartment(departmentId: ID!): [Employee!]!
+  getEmployeesByStatus(status: EmployeeStatus!): [Employee!]!
+  getAllDepartments: [Department!]!
+  getDepartmentById(id: ID!): Department
+  getAllProjects: [Project!]!
+  getProjectById(id: ID!): Project
+  getAllRoles: [Role!]!
+  getRoleById(id: ID!): Role
+}
+
+type Mutation {
+  login(input: LoginInput!): AuthPayload!
+  register(input: RegisterInput!): AuthPayload!
+  createEmployee(input: EmployeeInput!): Employee!
+  updateEmployee(id: ID!, input: EmployeeUpdateInput!): Employee!
+  deleteEmployee(id: ID!): Boolean!
+  createDepartment(input: DepartmentInput!): Department!
+  updateDepartment(id: ID!, input: DepartmentInput!): Department!
+  deleteDepartment(id: ID!): Boolean!
+  createProject(input: ProjectInput!): Project!
+  updateProject(id: ID!, input: ProjectInput!): Project!
+  deleteProject(id: ID!): Boolean!
+  createRole(input: RoleInput!): Role!
+  updateRole(id: ID!, input: RoleInput!): Role!
+  deleteRole(id: ID!): Boolean!
+  assignProjectToEmployee(employeeId: ID!, projectId: ID!): Employee!
+  removeProjectFromEmployee(employeeId: ID!, projectId: ID!): Employee!
+  assignRoleToEmployee(employeeId: ID!, roleId: ID!): Employee!
+  removeRoleFromEmployee(employeeId: ID!, roleId: ID!): Employee!
+  changeEmployeeStatus(employeeId: ID!, status: EmployeeStatus!): Employee!
+  updateEmployeeSalary(employeeId: ID!, salary: BigDecimal!): Employee!
+}
+
+type Subscription {
+  employeeEvents: Employee!
+}
