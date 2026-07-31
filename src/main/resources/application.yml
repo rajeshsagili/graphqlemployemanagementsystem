@@ -5,9 +5,9 @@ spring:
   application:
     name: employee-management-system-graphql
   datasource:
-    url: "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/employee_db?sslMode=REQUIRED"
-    username: "5nNZGAY2EDDEVFR.root"
-    password: "EkCxULSS2FvwAO0Q"
+    url: ${DATABASE.URL}
+    username: ${DATABASE.USERNAME}
+    password: ${DATABASE.PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 10
